@@ -97,8 +97,29 @@ class Game_System
   end
 
   def bgm_resume(bgm) # :nodoc:
-    if @bgm_paused
+    return unless @bgm_paused
+    begin
       self.bgm_play_internal(bgm,@bgm_position)
+    rescue Errno::ENOENT => error
+      # Ruby can see a track that the engine's extensionless lookup misses.
+      track = @defaultBGM || bgm
+      if track && !track.name.empty?
+        name = "Audio/BGM/" + track.name
+        path = RTP.getAudioPath(name)
+        if path != name
+          begin
+            bgm_play_internal2(path,track.volume,track.pitch,@bgm_position)
+            Graphics.frame_reset
+            return
+          rescue Errno::ENOENT => retry_error
+            error = retry_error
+          end
+        end
+      end
+      @playing_bgm = nil
+      Audio.bgm_stop
+      warn "Could not resume background music: #{error.message}"
+    ensure
       @bgm_position = 0
       @bgm_paused   = false
     end

@@ -9,6 +9,30 @@ Play the Pokémon Infinite Fusion fan game on a Switch 2 running Kaihen homebrew
 
 The launcher looks for the game files at `switch/mkxp-z/Games/InfiniteFusion`. With the full sprite pack installed, you can play offline.
 
+## Credits
+
+### Game and artwork
+
+- **[Pokémon Infinite Fusion](https://github.com/infinitefusion/infinitefusion-e18)** — Chardub and the Infinite Fusion team created the game. Thanks to the community members who contributed maps, dialogue, art, music, and testing.
+- **Pokémon Essentials** — Maruno and the Essentials contributors developed the Pokémon game framework used by Infinite Fusion in RPG Maker XP.
+- **Fusion sprites** — [Japeal’s Pokémon Fusion Generator](https://japeal.com/pkm/) provided the generated artwork. Aegide and Reizod helped bring those sprites into the game. Kiwikelly, Payapon, Thornsoflight, and the sprite managers coordinated the community’s custom artwork. The offline pack lists individual artists in `switch/mkxp-z/Games/InfiniteFusion/Data/IFPack/Sprite_Credits.csv`.
+- **Original Pokémon games and characters** — Game Freak, Nintendo, Creatures, and The Pokémon Company.
+
+### Engine and console ports
+
+- **[mkxp](https://github.com/Ancurio/mkxp)** — Ancurio created the original open-source implementation of RPG Maker’s Ruby Game Scripting System (RGSS).
+- **[mkxp-z](https://github.com/mkxp-z/mkxp-z)** — The mkxp-z maintainers and contributors extended that engine and provided the Ruby runtime used by Infinite Fusion.
+- **[mkxp-z for Nintendo Switch](https://github.com/GQster/mkxp-zSwitchPort)** — GQster developed the original Switch port, including the game picker, controller support, and SD card integration.
+- **[mkxp-z-nx](https://github.com/eonlynx/mkxp-z-nx)** — eonlynx’s fork of GQster’s port supplied the source for this Switch 2 build. This project adapted it for Switch 2, added FAT32 sprite lookup, and integrated offline sprite indexes with the game scripts.
+
+### Homebrew tools and libraries
+
+- **[devkitPro](https://devkitpro.org/)** — devkitA64 supplies the ARM64 cross-compiler. [libnx](https://github.com/switchbrew/libnx) provides the homebrew foundation used by the original Switch port.
+- **[Ouncebrew](https://github.com/ouncebrew)** — [ounce-devkit](https://github.com/ouncebrew/ounce-devkit) supplies the Switch 2 development environment, including [libounce](https://github.com/ouncebrew/libounce) and OunceVK. [kaiHEN](https://github.com/ouncebrew/kaihen) provides the homebrew environment that launches the port.
+- **Runtime and build dependencies** — Thanks to the teams behind Ruby, SDL2, SDL2_image, SDL2_ttf, FreeType, PhysicsFS, OpenAL Soft, zlib, Meson, and Ninja.
+
+See the [Switch engine credits](native/source/mkxp-z-nx/README.md#licence-and-credits) and [engine license](native/source/mkxp-z-nx/COPYING) for upstream notices.
+
 ## Disclaimer
 
 This is an unofficial Switch 2 port of Pokémon Infinite Fusion. Use it at your own risk.
