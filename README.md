@@ -1,15 +1,24 @@
-# Switch 2 Infinite Fusion local build
+# Infinite Fusion on Switch 2
 
-## Install on your Switch
+Play the Pokémon Infinite Fusion fan game on a Switch 2 running Kaihen homebrew. You’ll need a microSD card formatted as FAT32 or exFAT
+## Installation
 
-Copy the entire **switch** folder from this repository to the root of your FAT32 microSD card. On an existing installation, merge the folders and replace matching runtime files. Launch **switch/InfiniteFusion.nro** from the Kaihen homebrew menu. If the game picker appears, choose **InfiniteFusion**. The game reads its sprites from the card and can run offline.
+1. Copy the prepared `switch` folder to the root of your microSD card. If you already have a `switch` folder on the card, merge the folders.
+2. Open the Kaihen homebrew menu and launch `InfiniteFusion.nro`.
+3. If the game picker opens, select **InfiniteFusion**.
 
-The game, audio, fonts, original game scripts and data, FAT32 runtime updates, offline sprite indexes and artwork live under **switch/mkxp-z/Games/InfiniteFusion**. The main sprite pack is in **Graphics/IFPack**. Optional cosmetic variants keep their original categories. This is a game installation for an existing Kaihen environment. Personal console saves belong to the console.
+The launcher looks for the game files at `switch/mkxp-z/Games/InfiniteFusion`. With the full sprite pack installed, you can play offline.
 
-## Local records and source
+## Disclaimer
 
-**verification/summary.txt** reports the build file count, size and FAT32 directory check. **verification/build-files.tsv** records the length and SHA-256 of every deployed file. **verification/** also contains test results for the runtime used in this build. Physical Switch 2 testing of this release remains pending.
+This is an unofficial Switch 2 port of Pokémon Infinite Fusion. Use it at your own risk.
 
-**native/** contains the native engine source, its dependencies, cross-build configuration and build scripts. The existing Kali/devkitPro/ounce toolchain can compile the launcher from this folder with **bash build.sh**. The shipped game scripts under **switch/** are the modified runtime sources. **tools/FullBuild.cs** assembled this copy from the staged game, prior verified manifests and offline pack.
+To install the original Pokémon Infinite Fusion safely, use only downloads published or linked by the game’s developers through these official channels.
 
-The local game payload and verification inventory are excluded from Git tracking by default.
+- [PokéCommunity project thread](https://www.pokecommunity.com/threads/v6-7-pok%C3%A9mon-infinite-fusion-new-pok%C3%A9mon-character-customization-and-more-download.347883/)
+- [Official Pokémon Infinite Fusion Discord](https://discord.gg/infinitefusion)
+- [Official Infinite Fusion GitHub repository](https://github.com/infinitefusion/infinitefusion-e18) and [game releases](https://github.com/infinitefusion/infinitefusion-e18/releases)
+
+## Game files and piracy
+
+Infinite Fusion is a standalone fan game. This project runs it through the mkxp-z homebrew runtime without using a commercial Pokémon ROM. Do not share or request pirated files, commercial ROMs, BIOS files, console keys, proprietary SDKs, leaked or cracked software, or links to sites that host them.
