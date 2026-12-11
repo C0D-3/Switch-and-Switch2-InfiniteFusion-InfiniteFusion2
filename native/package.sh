@@ -43,7 +43,7 @@ mkdir -- "$output"
 runtime="$output/switch/mkxp-z"
 destination="$runtime/Games/InfiniteFusion"
 mkdir -p -- "$destination"
-cp -- "$nro" "$output/switch/InfiniteFusion.nro"
+cp -- "$nro" "$output/switch/Infinite Fusion Switch 2.nro"
 cp -- "$project/source/mkxp-z-nx/COPYING" "$runtime/LICENSE.txt"
 cp -- "$game/Game.ini" "$destination/"
 

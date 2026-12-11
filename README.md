@@ -8,7 +8,7 @@
    | Console | Launcher |
    | --- | --- |
    | Original Switch, Switch Lite, or Switch OLED with Atmosphère | `switch/Infinite Fusion Atmosphere.nro` |
-   | Switch 2 with kaiHEN | `switch/InfiniteFusion.nro` |
+   | Switch 2 with kaiHEN | `switch/Infinite Fusion Switch 2.nro` |
 
 3. Select **InfiniteFusion** for the original game or **Infinite Fusion 2 - Hoenn** for Hoenn.
 
