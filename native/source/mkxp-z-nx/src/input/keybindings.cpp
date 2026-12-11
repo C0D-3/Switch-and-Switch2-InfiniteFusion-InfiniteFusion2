@@ -346,8 +346,8 @@ static bool readBindings(BDescVec &out, const std::string &dir,
 
 BDescVec loadBindings(const Config &conf)
 {
-#ifndef __SWITCH2__
-	// Infinite Fusion installs desktop bindings on first launch. On Switch 2
+#ifndef __SWITCH__
+	// Infinite Fusion installs desktop bindings on first launch. On Switch
 	// the picker profile owns controller input, including confirm and cancel.
 	BDescVec d;
 

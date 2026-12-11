@@ -97,7 +97,8 @@ endif
 meson.add_dist_script(python, files('../distscript.py'), get_option('dist_subprojects'), distscript_vcs_command)
 global_dependencies += declare_dependency(sources: git_hash_file)
 
-gl = dependency('gl', allow_fallback: false, required: get_option('gl_system').disable_auto_if(default_system_disabled).enable_auto_if(default_system_enabled))
+gl_name = host_system == 'switch' and host_machine.cpu() == 'cortex-a57' ? 'glesv2' : 'gl'
+gl = dependency(gl_name, allow_fallback: false, required: get_option('gl_system').disable_auto_if(default_system_disabled).enable_auto_if(default_system_enabled))
 if not gl.found()
     gl = subproject('mesa', default_options: meson_base_options).get_variable('gl')
 endif

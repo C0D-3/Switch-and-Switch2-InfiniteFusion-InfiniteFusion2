@@ -1,15 +1,24 @@
-# Infinite Fusion on Switch 2
+# Infinite Fusion on Nintendo Switch and Switch 2
 
-Play the Pokémon Infinite Fusion fan game on a Switch 2 running Kaihen homebrew. You’ll need a microSD card formatted as FAT32 or exFAT
 ## Installation
 
-1. Copy the prepared `switch` folder to the root of your microSD card. If you already have a `switch` folder on the card, merge the folders.
-2. Open the Kaihen homebrew menu and launch `InfiniteFusion.nro`.
+1. Copy the prepared `switch` folder to the root of your microSD card. Both launchers use the same `switch/mkxp-z/Games/` directory.
+2. Open the homebrew menu and choose the launcher for your console.
+
+   | Console | Launcher |
+   | --- | --- |
+   | Original Switch, Switch Lite, or Switch OLED with Atmosphère | `switch/Infinite Fusion Atmosphere.nro` |
+   | Switch 2 with kaiHEN | `switch/InfiniteFusion.nro` |
+
 3. Select **InfiniteFusion** for the original game or **Infinite Fusion 2 - Hoenn** for Hoenn.
+
+On the original Switch, use the full-memory homebrew menu through title override. Album applet mode provides less memory. If you already have the FAT32 game installation, add just the new launcher to `switch/`.
+
+The original Switch build uses devkitA64 and libnx. The release target is [Atmosphère 1.12.3](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.3). Physical Switch testing is pending. To rebuild with the installed Switch toolchain, run `bash native/build-atmosphere.sh` from the repository root under Linux or WSL.
 
 ### Adding Hoenn to an existing FAT32 installation
 
-Copy only the `InfiniteFusion2` game folder into `switch/mkxp-z/Games/` alongside `InfiniteFusion`. Keep the FAT32-compatible `InfiniteFusion.nro` launcher and the original game's two shared folders in place.
+Copy only the `InfiniteFusion2` game folder into `switch/mkxp-z/Games/` alongside `InfiniteFusion`. Keep the FAT32-compatible launcher for your console and the original game's two shared folders in place.
 
 - `InfiniteFusion/Graphics/IFPack/` contains the base, fusion, egg, and triple artwork.
 - `InfiniteFusion/Data/IFPack/` contains the sprite indexes, credits, and alternate roles.
@@ -42,7 +51,7 @@ See the [Switch engine credits](native/source/mkxp-z-nx/README.md#licence-and-cr
 
 ## Disclaimer
 
-This is an unofficial Switch 2 port of Pokémon Infinite Fusion. Use it at your own risk.
+This is an unofficial Switch and Switch 2 port of Pokémon Infinite Fusion. Use it at your own risk.
 
 To install the original Pokémon Infinite Fusion safely, use only downloads published or linked by the game’s developers through these official channels.
 

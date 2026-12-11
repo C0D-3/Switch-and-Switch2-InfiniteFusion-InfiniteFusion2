@@ -17,7 +17,7 @@ nacp = custom_target(
     output: meson.project_name() + '.nacp',
     command: [
         find_program('nacptool'), '--create',
-        meson.project_name(), meson.project_name() + ' (Switch port)', meson.project_version(),
+        get_option('switch_title'), meson.project_name() + ' (Switch port)', meson.project_version(),
         '@OUTPUT@',
     ],
 )
