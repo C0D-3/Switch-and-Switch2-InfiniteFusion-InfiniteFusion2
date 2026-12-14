@@ -324,9 +324,9 @@ class Scene_Credits
     end
   end
 
-  # Check if the credits should be cancelled
+  # Allow a fresh confirm press on the first viewing too. Give the map input time to clear.
   def cancel?
-    if Input.trigger?(Input::USE) && $PokemonGlobal.creditsPlayed
+    if (@counter >= 1.0 || $PokemonGlobal.creditsPlayed) && Input.trigger?(Input::USE)
       endCredits
       return true
     end
@@ -349,7 +349,9 @@ class Scene_Credits
   end
 
   def update
-    delta = Graphics.delta_s
+    # This port reports Graphics.delta in seconds, but delta_s divides it by
+    # a million. Advance one logical frame even when rendering is skipped.
+    delta = 1.0 / [Graphics.frame_rate, 1].max
     @counter += delta
     @bg_transition_timer += delta
 
@@ -417,8 +419,6 @@ class Scene_Credits
     stopShowingSprites = @frames_counter >= (TOTAL_NB_FRAMES - 300)
     pbBGSStop if @frames_counter > TOTAL_NB_FRAMES
 
-    spriteLoader = BattleSpriteLoader.new
-
     # Pokémon Sprite Overlay
     @pokemon_cycle_timer = 0.0 if !@pokemon_cycle_timer
     @pokemon_cycle_timer += delta
@@ -428,7 +428,7 @@ class Scene_Credits
         @sprites_counter = 0
         randomSprite = @customSpritesList.sample
         @customSpritesList.delete(randomSprite)
-        @pokemon_sprite.setBitmapDirectly(spriteLoader.load_random_alt_for_pif_sprite(randomSprite))
+        @pokemon_sprite.setBitmapDirectly(BattleSpriteLoader.new.load_random_alt_for_pif_sprite(randomSprite))
         @pokemon_sprite.x = rand(0..300)
         @pokemon_sprite.y = rand(0..200)
         @pokemon_sprite.opacity = 50
