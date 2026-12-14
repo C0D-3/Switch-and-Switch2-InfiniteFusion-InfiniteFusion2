@@ -524,11 +524,7 @@ class PokemonStorageScene
     @inTransferBox = @storage[newbox].is_a?(StorageTransferBox)
     if @inTransferBox
       checkTransferBoxTutorial(newbox)
-      if @storage[newbox].can_use_transfer_box?
-        @storage[newbox].loadTransferBoxPokemon
-      else
-        @storage[newbox].setDisabled
-      end
+      @storage[newbox].setDisabled unless @storage[newbox].can_use_transfer_box?
     end
   end
 

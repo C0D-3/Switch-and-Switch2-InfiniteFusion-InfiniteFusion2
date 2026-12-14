@@ -14,7 +14,6 @@ class PokemonStorageScreen
 
   # Top-level loop: delegates move and release actions to screen-level methods.
   def pcOrganizeCommand()
-    isTransferBox = @storage[@storage.currentBox].is_a?(StorageTransferBox)
     loop do
       selected = @scene.pbSelectBox(@storage.party)
       if selected == nil
@@ -64,7 +63,7 @@ class PokemonStorageScreen
         elsif @fusionMode
           pbFusionCommands(selected)
         else
-          organizeActions(selected, pokemon, heldpoke, isTransferBox)
+          organizeActions(selected, pokemon, heldpoke, @scene.inTransferBox)
         end
       end
     end

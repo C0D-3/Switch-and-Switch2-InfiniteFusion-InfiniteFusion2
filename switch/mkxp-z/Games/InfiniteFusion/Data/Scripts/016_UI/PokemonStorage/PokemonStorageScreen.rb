@@ -21,7 +21,12 @@ class PokemonStorageScreen
     @filterProc = filterProc
   end
 
+  def syncTransferBoxes
+    @storage.boxes.all? { |box| !box.is_a?(StorageTransferBox) || box.loadTransferBoxPokemon }
+  end
+
   def pbStartScreen(command, animate = true)
+    return unless syncTransferBoxes
     @heldpkmn = nil
     @command = command
     if command == 0 # Organise
@@ -42,6 +47,7 @@ class PokemonStorageScreen
   # TODO: Open party screen by default.
   # Handle when player chooses a Pokemon from their party instead of a box
   def choosePokemon
+    return nil unless syncTransferBoxes
     command = COMMAND_SELECT_POKEMON
     @scene.pbStartBox(self, command, true)
     return pcSelectCommand
@@ -706,6 +712,7 @@ class PokemonStorageScreen
   end
 
   def pbChoosePokemon(_party = nil)
+    return nil unless syncTransferBoxes
     @heldpkmn = nil
     @scene.pbStartBox(self, 1)
     retval = nil

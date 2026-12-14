@@ -40,17 +40,49 @@ class StorageTransferBox < PokemonBox
     @disabled= true
   end
 
+  # Read once before the PC builds any icons, including when starting in
+  # a normal box. A serialized save slot may contain an older snapshot.
   def loadTransferBoxPokemon
-    echoln "Loading transfer box"
+    return true unless can_use_transfer_box?
     path = transferBoxSavePath
-    if File.exist?(path)
-      File.open(path, "rb") do |f|
-        @pokemon = Marshal.load(f)
+    dir = File.dirname(path)
+    Dir.mkdir(dir) unless Dir.exist?(dir)
+    File.rename(path + ".bak", path) if !File.exist?(path) && File.exist?(path + ".bak")
+    unless File.exist?(path)
+      return true if @pokemon.compact.empty?
+      return false unless pbConfirmMessage(_INTL("No shared Transfer Box was found. Start it with the Pokémon in this save's Transfer Box?"))
+      writeTransferBox(path)
+      return true
+    end
+    shared = Marshal.load(File.binread(path))
+    unless shared.is_a?(Array) && shared.size == PokemonBox::BOX_SIZE &&
+           shared.all? { |p| p.nil? || p.is_a?(Pokemon) }
+      raise IOError, "Invalid Transfer Box data"
+    end
+    # Never combine save snapshots automatically: withdrawn Pokémon may
+    # already be in a party. Keep displaced entries available for recovery.
+    missing = @pokemon.compact.map(&:personalID) - shared.compact.map(&:personalID)
+    unless missing.empty?
+      snapshot = Marshal.dump(@pokemon)
+      n = 0
+      loop do
+        backup = "#{path}.snapshot.#{n}"
+        unless File.exist?(backup)
+          File.binwrite(backup, snapshot)
+          raise IOError, "Snapshot verification failed" unless File.binread(backup) == snapshot
+          break
+        end
+        break if File.binread(backup) == snapshot
+        n += 1
       end
     end
-  rescue => e
-    echoln "Failed to load transfer box: #{e}"
-    @pokemon = Array.new(PokemonBox::BOX_SIZE, nil)
+    @pokemon = shared
+    echoln "Loaded Transfer Box from #{path}"
+    true
+  rescue StandardError => e
+    echoln "Transfer Box read failed: #{e}"
+    pbMessage(_INTL("Could not read the shared Transfer Box. Check the SD card and back up the box before retrying."))
+    false
   end
 
   def []=(i,value)
@@ -58,8 +90,7 @@ class StorageTransferBox < PokemonBox
     return if check_is_duplicate(value)
     @pokemon[i] = value
     if can_use_transfer_box?
-      saveTransferBox()
-      Game.save()
+      saveTransferBox
     end
   end
 
@@ -93,24 +124,39 @@ class StorageTransferBox < PokemonBox
   def saveTransferBox
     return unless can_use_transfer_box?
     path = transferBoxSavePath
-    dir = File.dirname(path)
-    Dir.mkdir(dir) unless Dir.exist?(dir)
-    File.open(path, "wb") do |f|
-      Marshal.dump(@pokemon, f)
-    end
+    writeTransferBox(path)
     echoln "Transfer box saved to #{path}"
-    Game.save
-  rescue => e
-    echoln "Failed to save transfer box: #{e}"
+    pbMessage(_INTL("Transfer Box updated, but the game could not save. Save manually before quitting.")) unless Game.save
+  rescue StandardError => e
+    echoln "Transfer Box save failed: #{e}"
+    pbMessage(_INTL("Transfer failed. Stop moving Pokémon and check the SD card before saving or quitting."))
   end
-
 
   private
 
+  def writeTransferBox(path)
+    bytes = Marshal.dump(@pokemon)
+    temp = path + ".tmp"
+    backup = path + ".bak"
+    File.binwrite(temp, bytes)
+    raise IOError, "Transfer Box verification failed" unless File.binread(temp) == bytes
+    if File.exist?(path)
+      File.delete(backup) if File.exist?(backup)
+      File.rename(path, backup)
+    end
+    File.rename(temp, path)
+  rescue StandardError
+    File.rename(backup, path) if backup && !File.exist?(path) && File.exist?(backup)
+    raise
+  end
+
   def transferBoxSavePath
-    save_dir = System.data_directory  # e.g., %appdata%/infinitefusion
-    parent_dir = File.expand_path("..", save_dir)
-    File.join(parent_dir, "infinitefusion_common", "transfer_pokemon_storage")
+    # Ruby treats sdmc:/ as relative on POSIX. Don't expand a device path.
+    root = "sdmc:/switch/mkxp-z/Games"
+    unless System.data_directory.to_s.start_with?("sdmc:") || File.directory?(root)
+      root = File.expand_path("..", System.data_directory)
+    end
+    File.join(root, "infinitefusion_common", "transfer_pokemon_storage")
   end
 
   def isAvailableWallpaper?
