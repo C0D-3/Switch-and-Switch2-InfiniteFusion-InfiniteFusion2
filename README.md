@@ -3,7 +3,7 @@
 ## Installation
 
 https://gofile.io/d/QYD4yYir -- Current File Link to download only switch file heavily compressed in winrar
-VirusTotal 
+VirusTotal (This can be faked so do your own scan before downloading from any sketchy links)
 <img width="1860" height="896" alt="image" src="https://github.com/user-attachments/assets/ead01c31-436a-4cf9-a862-31f0d1f36752" />
 
 
