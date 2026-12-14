@@ -3,6 +3,24 @@ module Game
   # Initializes various global variables and loads the game data.
 
 
+  # Kanto event 108 opens a desktop browser and quits after the website
+  # warning. Preserve the warning and Repeat option, then exit only this
+  # child event so Map295 resumes character creation.
+  def self.adapt_download_warning
+    list = $data_common_events[108]&.list
+    return unless list
+    i = list.index { |cmd| cmd.code == 355 && cmd.parameters[0] == "openUrlInBrowser(Settings::DISCORD_URL)" }
+    return unless i && i >= 2
+    return unless list[i - 2, 5].map(&:code) == [101, 401, 355, 355, 655]
+    return unless list[i + 2].parameters[0] == '$scene = nil'
+    indent = list[i].indent
+    list[i - 2, 5] = [
+      RPG::EventCommand.new(101, indent, ["Official Discord: #{Settings::DISCORD_URL}"]),
+      RPG::EventCommand.new(101, indent, ["Press A to continue to character creation."]),
+      RPG::EventCommand.new(115, indent, [])
+    ]
+  end
+
   def self.initialize
     $PokemonTemp = PokemonTemp.new
     $game_temp = Game_Temp.new
@@ -10,6 +28,7 @@ module Game
     $data_animations = load_data('Data/Animations.rxdata')
     $data_tilesets = load_data('Data/Tilesets.rxdata')
     $data_common_events = load_data('Data/CommonEvents.rxdata')
+    adapt_download_warning
     $data_system = load_data('Data/System.rxdata')
     pbLoadBattleAnimations
     load_sprites_list_caches()
