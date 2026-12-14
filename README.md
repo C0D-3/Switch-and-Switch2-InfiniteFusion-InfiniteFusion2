@@ -3,6 +3,9 @@
 ## Installation
 
 https://gofile.io/d/QYD4yYir -- Current File Link to download only switch file heavily compressed in winrar
+VirusTotal 
+<img width="1860" height="896" alt="image" src="https://github.com/user-attachments/assets/ead01c31-436a-4cf9-a862-31f0d1f36752" />
+
 
 1. Copy the prepared `switch` folder to the root of your microSD card. Both launchers use the same `switch/mkxp-z/Games/` directory.
 2. Open the homebrew menu and choose the launcher for your console.
