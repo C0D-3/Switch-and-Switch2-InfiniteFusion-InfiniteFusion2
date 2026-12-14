@@ -40,25 +40,95 @@ class StorageTransferBox < PokemonBox
     @disabled= true
   end
 
+  # Console logs are truncated on every launch. Keep both games' results
+  # together without storing player names or Pokémon data in the log.
+  def self.linkLog(message)
+    game = Settings::KANTO ? "Kanto" : "Hoenn"
+    line = "[Transfer V2] #{game} #{message}"
+    $stdout.puts(line)
+    $stdout.flush
+    return unless System.data_directory.to_s.start_with?("sdmc:") || File.directory?("sdmc:/switch/mkxp-z")
+    File.open("sdmc:/switch/mkxp-z/transfer_link.log", "ab") { |f| f.puts(line) }
+  rescue StandardError
+    # Logging must never interrupt a transfer.
+  end
+
+  def transferIDs
+    @pokemon.map { |p| p&.personalID }
+  end
+
+  # Catch PC operations that edit an array directly instead of using []=.
+  # Never replace a file that changed independently during this PC session.
+  def finishTransferSession(before)
+    return unless can_use_transfer_box? && before != transferIDs
+    bytes = readTransferFile(transferBoxSavePath)
+    disk = bytes && decodeTransferBox(bytes).map { |p| p&.personalID }
+    return if disk == transferIDs
+    if disk == before || (!disk && before.compact.empty?)
+      StorageTransferBox.linkLog("sync on PC close")
+      saveTransferBox
+    else
+      StorageTransferBox.linkLog("conflict on PC close")
+      pbMessage(_INTL("The shared file changed. Check transfer_link.log before moving more Pokémon."))
+    end
+  rescue StandardError => e
+    StorageTransferBox.linkLog("PC close failed #{e.class} #{e}")
+    pbMessage(_INTL("Could not verify the Transfer Box. Check transfer_link.log."))
+  end
+
+  def checkLink
+    unless can_use_transfer_box?
+      pbMessage(_INTL("Sharing is off for this save. Randomized saves use a local box."))
+      return
+    end
+    path = transferBoxSavePath
+    data = readTransferFile(path)
+    if !data
+      if @pokemon.compact.empty?
+        pbMessage(_INTL("No shared file yet. Deposit a Pokémon in the source game first."))
+        return
+      end
+      return unless pbConfirmMessage(_INTL("Create the shared file from this Transfer Box?"))
+      writeTransferBox(path)
+      data = readTransferFile(path)
+    end
+    disk = decodeTransferBox(data)
+    same = disk.map { |p| p&.personalID } == transferIDs
+    StorageTransferBox.linkLog("check count=#{disk.compact.size} match=#{same} path=#{path}")
+    if same
+      pbMessage(_INTL("Shared file verified. Pokémon in the box: {1}.", disk.compact.size))
+    else
+      pbMessage(_INTL("The shared file differs from this box. Stop moving Pokémon and back up both saves."))
+    end
+  rescue StandardError => e
+    StorageTransferBox.linkLog("check failed #{e.class} #{e}")
+    pbMessage(_INTL("Cannot verify the shared file. Check transfer_link.log."))
+  end
+
   # Read once before the PC builds any icons, including when starting in
   # a normal box. A serialized save slot may contain an older snapshot.
   def loadTransferBoxPokemon
-    return true unless can_use_transfer_box?
+    unless can_use_transfer_box?
+      StorageTransferBox.linkLog("local only randomized=#{$game_switches[SWITCH_RANDOMIZED_AT_LEAST_ONCE]} disabled=#{@disabled}")
+      return true
+    end
     path = transferBoxSavePath
+    StorageTransferBox.linkLog("open local=#{@pokemon.compact.size} path=#{path}")
     dir = File.dirname(path)
     Dir.mkdir(dir) unless Dir.exist?(dir)
-    File.rename(path + ".bak", path) if !File.exist?(path) && File.exist?(path + ".bak")
-    unless File.exist?(path)
+    bytes = readTransferFile(path)
+    if !bytes && readTransferFile(path + ".bak")
+      File.rename(path + ".bak", path)
+      bytes = readTransferFile(path)
+    end
+    unless bytes
+      StorageTransferBox.linkLog("no shared file")
       return true if @pokemon.compact.empty?
       return false unless pbConfirmMessage(_INTL("No shared Transfer Box was found. Start it with the Pokémon in this save's Transfer Box?"))
       writeTransferBox(path)
       return true
     end
-    shared = Marshal.load(File.binread(path))
-    unless shared.is_a?(Array) && shared.size == PokemonBox::BOX_SIZE &&
-           shared.all? { |p| p.nil? || p.is_a?(Pokemon) }
-      raise IOError, "Invalid Transfer Box data"
-    end
+    shared = decodeTransferBox(bytes)
     # Never combine save snapshots automatically: withdrawn Pokémon may
     # already be in a party. Keep displaced entries available for recovery.
     missing = @pokemon.compact.map(&:personalID) - shared.compact.map(&:personalID)
@@ -68,19 +138,19 @@ class StorageTransferBox < PokemonBox
       loop do
         backup = "#{path}.snapshot.#{n}"
         unless File.exist?(backup)
-          File.binwrite(backup, snapshot)
-          raise IOError, "Snapshot verification failed" unless File.binread(backup) == snapshot
+          File.open(backup, "wb") { |f| f.write(snapshot) }
+          raise IOError, "Snapshot verification failed" unless readTransferFile(backup) == snapshot
           break
         end
-        break if File.binread(backup) == snapshot
+        break if readTransferFile(backup) == snapshot
         n += 1
       end
     end
     @pokemon = shared
-    echoln "Loaded Transfer Box from #{path}"
+    StorageTransferBox.linkLog("loaded count=#{shared.compact.size} snapshot_missing=#{missing.size}")
     true
   rescue StandardError => e
-    echoln "Transfer Box read failed: #{e}"
+    StorageTransferBox.linkLog("read failed #{e.class} #{e}")
     pbMessage(_INTL("Could not read the shared Transfer Box. Check the SD card and back up the box before retrying."))
     false
   end
@@ -122,41 +192,63 @@ class StorageTransferBox < PokemonBox
   end
 
   def saveTransferBox
-    return unless can_use_transfer_box?
-    path = transferBoxSavePath
-    writeTransferBox(path)
-    echoln "Transfer box saved to #{path}"
-    pbMessage(_INTL("Transfer Box updated, but the game could not save. Save manually before quitting.")) unless Game.save
+    return false unless can_use_transfer_box?
+    writeTransferBox(transferBoxSavePath)
+    unless Game.save
+      StorageTransferBox.linkLog("game save failed after shared write")
+      pbMessage(_INTL("Transfer Box updated, but the game could not save. Save manually before quitting."))
+    end
+    true
   rescue StandardError => e
-    echoln "Transfer Box save failed: #{e}"
-    pbMessage(_INTL("Transfer failed. Stop moving Pokémon and check the SD card before saving or quitting."))
+    StorageTransferBox.linkLog("save failed #{e.class} #{e}")
+    pbMessage(_INTL("Transfer failed. Stop moving Pokémon and check transfer_link.log before quitting."))
+    false
   end
 
   private
+
+  # Use the same device-path IO as File A.rxdata. Only ENOENT means empty.
+  def readTransferFile(path)
+    File.open(path, "rb") { |f| f.read }
+  rescue Errno::ENOENT
+    nil
+  end
+
+  def decodeTransferBox(bytes)
+    box = Marshal.load(bytes)
+    unless box.is_a?(Array) && box.size == PokemonBox::BOX_SIZE &&
+           box.all? { |p| p.nil? || p.is_a?(Pokemon) }
+      raise IOError, "Invalid Transfer Box data"
+    end
+    box
+  end
 
   def writeTransferBox(path)
     bytes = Marshal.dump(@pokemon)
     temp = path + ".tmp"
     backup = path + ".bak"
-    File.binwrite(temp, bytes)
-    raise IOError, "Transfer Box verification failed" unless File.binread(temp) == bytes
-    if File.exist?(path)
-      File.delete(backup) if File.exist?(backup)
+    File.open(temp, "wb") { |f| f.write(bytes) }
+    raise IOError, "Staging failed" unless readTransferFile(temp) == bytes
+    if readTransferFile(path)
+      File.delete(backup) if readTransferFile(backup)
       File.rename(path, backup)
+      moved = true
     end
     File.rename(temp, path)
+    final = readTransferFile(path)
+    raise IOError, "Final verification failed" unless final == bytes
+    StorageTransferBox.linkLog("verified write count=#{@pokemon.compact.size} bytes=#{bytes.size} path=#{path}")
   rescue StandardError
-    File.rename(backup, path) if backup && !File.exist?(path) && File.exist?(backup)
+    File.rename(backup, path) if moved && !readTransferFile(path)
     raise
   end
 
   def transferBoxSavePath
-    # Ruby treats sdmc:/ as relative on POSIX. Don't expand a device path.
     root = "sdmc:/switch/mkxp-z/Games"
     unless System.data_directory.to_s.start_with?("sdmc:") || File.directory?(root)
       root = File.expand_path("..", System.data_directory)
     end
-    File.join(root, "infinitefusion_common", "transfer_pokemon_storage")
+    root + "/infinitefusion_common/transfer_pokemon_storage"
   end
 
   def isAvailableWallpaper?

@@ -93,6 +93,7 @@ class PokemonStorageScreen
     cmd_select = _INTL("Select all")
     cmd_wallpaper = _INTL("Wallpaper")
     cmd_name = _INTL("Name")
+    cmd_link = _INTL("Check link")
     cmd_info = _INTL("Info")
     cmd_cancel = _INTL("Cancel")
 
@@ -101,6 +102,7 @@ class PokemonStorageScreen
     commands << cmd_select unless is_holding_pokemon
     commands << cmd_wallpaper unless @storage[@storage.currentBox].is_a?(StorageTransferBox)
     commands << cmd_name unless @storage[@storage.currentBox].is_a?(StorageTransferBox)
+    commands << cmd_link if !is_holding_pokemon && @storage[@storage.currentBox].is_a?(StorageTransferBox)
     commands << cmd_info if @storage[@storage.currentBox].is_a?(StorageTransferBox)
     commands << cmd_cancel
 
@@ -113,6 +115,8 @@ class PokemonStorageScreen
       boxCommandSetWallpaper
     when cmd_name
       boxCommandName
+    when cmd_link
+      @storage[@storage.currentBox].checkLink
     when cmd_info
       transferBoxTutorial
     when cmd_select

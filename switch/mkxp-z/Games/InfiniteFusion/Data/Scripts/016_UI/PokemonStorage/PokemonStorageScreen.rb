@@ -22,11 +22,14 @@ class PokemonStorageScreen
   end
 
   def syncTransferBoxes
-    @storage.boxes.all? { |box| !box.is_a?(StorageTransferBox) || box.loadTransferBoxPokemon }
+    boxes = @storage.boxes.grep(StorageTransferBox)
+    StorageTransferBox.linkLog("PC opened boxes=#{boxes.size}")
+    boxes.all?(&:loadTransferBoxPokemon)
   end
 
   def pbStartScreen(command, animate = true)
     return unless syncTransferBoxes
+    transfers = @storage.boxes.grep(StorageTransferBox).select(&:can_use_transfer_box?).map { |box| [box, box.transferIDs] }
     @heldpkmn = nil
     @command = command
     if command == 0 # Organise
@@ -42,6 +45,7 @@ class PokemonStorageScreen
       @scene.pbStartBox(self, command, animate)
       @scene.pbCloseBox
     end
+    transfers.each { |box, before| box.finishTransferSession(before) }
   end
 
   # TODO: Open party screen by default.
